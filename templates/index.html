@@ -1,0 +1,907 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CyberShield | URL Security Scanner</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+
+<style>
+:root {
+    --bg: #080d19;
+    --panel: #10192b;
+    --panel2: #131f34;
+    --border: #24334b;
+    --blue: #438cff;
+    --cyan: #22d3ee;
+    --text: #edf4ff;
+    --muted: #8291a9;
+    --green: #22c993;
+    --red: #ff5573;
+    --yellow: #ffbd4a;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+}
+
+.layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* SIDEBAR */
+
+.sidebar {
+    width: 250px;
+    background: #0c1424;
+    border-right: 1px solid var(--border);
+    padding: 28px 18px;
+    position: fixed;
+    height: 100vh;
+}
+
+.logo {
+    font-size: 22px;
+    font-weight: 800;
+    margin-bottom: 45px;
+}
+
+.logo i {
+    color: var(--cyan);
+    margin-right: 9px;
+}
+
+.logo span {
+    color: var(--cyan);
+}
+
+.menu-label {
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    margin: 25px 12px 14px;
+}
+
+.nav-item {
+    display: flex;
+    gap: 13px;
+    padding: 14px 13px;
+    border-radius: 9px;
+    color: #9eacc3;
+    text-decoration: none;
+    margin-bottom: 7px;
+    font-size: 13px;
+    transition: .2s;
+}
+
+.nav-item:hover, .nav-item.active {
+    background: #172b49;
+    color: #fff;
+}
+
+.nav-item.active {
+    border-left: 3px solid var(--blue);
+}
+
+.nav-item i {
+    width: 19px;
+}
+
+/* MAIN */
+
+.main {
+    margin-left: 250px;
+    width: calc(100% - 250px);
+    padding: 30px 38px;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 35px;
+}
+
+.topbar h1 {
+    font-size: 25px;
+}
+
+.topbar p {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 7px;
+}
+
+.status {
+    background: #102d2a;
+    color: var(--green);
+    padding: 10px 15px;
+    border-radius: 20px;
+    font-size: 12px;
+}
+
+.status i {
+    margin-right: 7px;
+}
+
+/* HERO */
+
+.hero {
+    background: linear-gradient(120deg, #142b4c, #14213b 65%, #182c49);
+    border: 1px solid #29466d;
+    padding: 30px;
+    border-radius: 16px;
+    margin-bottom: 25px;
+}
+
+.hero h2 {
+    font-size: 23px;
+    margin-bottom: 10px;
+}
+
+.hero p {
+    color: #a7bad6;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.scan-box {
+    display: flex;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+.scan-box input {
+    flex: 1;
+    min-width: 0;
+    background: #091426;
+    border: 1px solid #35557d;
+    padding: 16px;
+    color: white;
+    border-radius: 9px;
+    outline: none;
+    font-size: 14px;
+}
+
+.scan-box input:focus {
+    border-color: var(--cyan);
+}
+
+.scan-btn {
+    border: none;
+    border-radius: 9px;
+    padding: 0 24px;
+    background: linear-gradient(135deg, #438cff, #2563eb);
+    color: white;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.scan-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 20px #438cff55;
+}
+
+.scan-btn:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+.hint {
+    margin-top: 12px;
+    color: #8fa6c7;
+    font-size: 11px;
+}
+
+/* STATS */
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.stat-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 22px;
+}
+
+.stat-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.stat-top span {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.stat-icon {
+    width: 37px;
+    height: 37px;
+    display: grid;
+    place-items: center;
+    border-radius: 9px;
+    background: #1c3557;
+    color: var(--cyan);
+}
+
+.stat-card h2 {
+    margin-top: 17px;
+    font-size: 29px;
+}
+
+.stat-card small {
+    display: block;
+    color: var(--muted);
+    margin-top: 8px;
+    font-size: 11px;
+}
+
+/* RESULTS */
+
+.section-title {
+    font-size: 17px;
+    margin-bottom: 17px;
+}
+
+.results {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+}
+
+.card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 24px;
+    min-width: 0;
+}
+
+.card h3 {
+    font-size: 14px;
+    margin-bottom: 22px;
+}
+
+/* SCORE */
+
+.score-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.gauge {
+    width: 165px;
+    height: 165px;
+    border-radius: 50%;
+    background: conic-gradient(
+        var(--blue) var(--score, 0%),
+        #26364f 0
+    );
+    display: grid;
+    place-items: center;
+    position: relative;
+    transition: background 1s;
+}
+
+.gauge::before {
+    content: "";
+    position: absolute;
+    width: 133px;
+    height: 133px;
+    border-radius: 50%;
+    background: var(--panel);
+}
+
+.gauge-content {
+    z-index: 1;
+    text-align: center;
+}
+
+.gauge-content strong {
+    display: block;
+    font-size: 36px;
+}
+
+.gauge-content span {
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.verdict {
+    margin-top: 22px;
+    font-weight: 700;
+    font-size: 17px;
+}
+
+.verdict.high { color: var(--red); }
+.verdict.medium { color: var(--yellow); }
+.verdict.low { color: var(--green); }
+
+.domain {
+    margin-top: 12px;
+    color: var(--muted);
+    font-size: 12px;
+    word-break: break-all;
+    text-align: center;
+}
+
+/* FINDINGS */
+
+.findings {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.finding {
+    display: flex;
+    gap: 12px;
+    background: var(--panel2);
+    border: 1px solid #263750;
+    border-radius: 9px;
+    padding: 13px;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.finding i {
+    margin-top: 3px;
+    color: var(--yellow);
+}
+
+.finding.safe i {
+    color: var(--green);
+}
+
+.finding span {
+    color: #c5d1e3;
+}
+
+.empty {
+    color: var(--muted);
+    text-align: center;
+    padding: 35px 10px;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+/* HISTORY */
+
+.history-card {
+    margin-top: 22px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+}
+
+th {
+    text-align: left;
+    color: var(--muted);
+    padding: 14px 10px;
+    border-bottom: 1px solid var(--border);
+}
+
+td {
+    padding: 15px 10px;
+    border-bottom: 1px solid #1e2b40;
+    color: #c8d5e7;
+    overflow-wrap: anywhere;
+}
+
+.badge {
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.badge.high {
+    background: #482333;
+    color: #ff7890;
+}
+
+.badge.medium {
+    background: #483b23;
+    color: #ffd078;
+}
+
+.badge.low {
+    background: #173c35;
+    color: #53dfb0;
+}
+
+.disclaimer {
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.7;
+    margin-top: 22px;
+    padding: 15px;
+    background: #101827;
+    border-radius: 9px;
+}
+
+.error {
+    color: #ff8194;
+    font-size: 12px;
+    margin-top: 12px;
+    display: none;
+}
+
+/* RESPONSIVE */
+
+@media(max-width: 1000px) {
+    .sidebar {
+        width: 205px;
+    }
+
+    .main {
+        margin-left: 205px;
+        width: calc(100% - 205px);
+        padding: 25px;
+    }
+
+    .results {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width: 650px) {
+    .sidebar {
+        position: static;
+        width: 100%;
+        height: auto;
+        padding: 15px;
+    }
+
+    .sidebar .menu-label,
+    .sidebar .nav-item {
+        display: none;
+    }
+
+    .logo {
+        margin: 0;
+    }
+
+    .layout {
+        display: block;
+    }
+
+    .main {
+        margin: 0;
+        width: 100%;
+        padding: 20px 15px;
+    }
+
+    .topbar {
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .topbar h1 {
+        font-size: 20px;
+    }
+
+    .status {
+        font-size: 10px;
+        white-space: nowrap;
+    }
+
+    .stats {
+        grid-template-columns: 1fr;
+    }
+
+    .scan-box {
+        flex-direction: column;
+    }
+
+    .scan-btn {
+        padding: 15px;
+    }
+
+    .hero {
+        padding: 22px;
+    }
+
+    .card {
+        padding: 18px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="layout">
+
+<!-- SIDEBAR -->
+
+<aside class="sidebar">
+    <div class="logo">
+        <i class="fa-solid fa-shield-halved"></i>
+        Cyber<span>Shield</span>
+    </div>
+
+    <div class="menu-label">MAIN MENU</div>
+
+    <a href="#" class="nav-item active">
+        <i class="fa-solid fa-chart-line"></i> Dashboard
+    </a>
+
+    <a href="#scanner" class="nav-item">
+        <i class="fa-solid fa-magnifying-glass"></i> URL Scanner
+    </a>
+
+    <a href="#history" class="nav-item">
+        <i class="fa-solid fa-clock-rotate-left"></i> Scan History
+    </a>
+
+    <div class="menu-label">INFORMATION</div>
+
+    <a href="#findings" class="nav-item">
+        <i class="fa-solid fa-shield"></i> Threat Analysis
+    </a>
+
+    <a href="#about" class="nav-item">
+        <i class="fa-solid fa-circle-info"></i> About Scanner
+    </a>
+</aside>
+
+<!-- MAIN CONTENT -->
+
+<main class="main">
+
+    <header class="topbar">
+        <div>
+            <h1>Security Dashboard</h1>
+            <p>Monitor and analyze suspicious website URLs.</p>
+        </div>
+
+        <div class="status">
+            <i class="fa-solid fa-circle"></i>
+            Scanner Ready
+        </div>
+    </header>
+
+    <!-- HERO -->
+
+    <section class="hero" id="scanner">
+        <h2><i class="fa-solid fa-lock"></i> Website Security Scanner</h2>
+
+        <p>
+            Analyze a website URL to identify potential security
+            risks and suspicious indicators.
+        </p>
+
+        <form class="scan-box" id="scanForm">
+            <input
+                type="text"
+                id="urlInput"
+                placeholder="https://example.com"
+                autocomplete="url"
+                required
+            >
+
+            <button type="submit" class="scan-btn" id="scanBtn">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                Scan URL
+            </button>
+        </form>
+
+        <div class="hint">
+            <i class="fa-solid fa-circle-info"></i>
+            Supports HTTP and HTTPS website URLs.
+        </div>
+
+        <div class="error" id="errorMessage"></div>
+    </section>
+
+    <!-- STATISTICS -->
+
+    <section class="stats">
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <span>Total Scans</span>
+                <div class="stat-icon">
+                    <i class="fa-solid fa-globe"></i>
+                </div>
+            </div>
+            <h2 id="totalScans">0</h2>
+            <small>Scans in this session</small>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <span>High Risk URLs</span>
+                <div class="stat-icon" style="color:var(--red)">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+            </div>
+            <h2 id="highRisk">0</h2>
+            <small>URLs flagged as high risk</small>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <span>Low Risk URLs</span>
+                <div class="stat-icon" style="color:var(--green)">
+                    <i class="fa-solid fa-shield-check"></i>
+                </div>
+            </div>
+            <h2 id="lowRisk">0</h2>
+            <small>No obvious warning signs</small>
+        </div>
+
+    </section>
+
+    <!-- RESULTS -->
+
+    <h2 class="section-title">Latest Scan Analysis</h2>
+
+    <section class="results">
+
+        <div class="card">
+            <h3><i class="fa-solid fa-chart-pie"></i> Risk Assessment</h3>
+
+            <div class="score-area">
+
+                <div class="gauge" id="gauge">
+                    <div class="gauge-content">
+                        <strong id="score">--</strong>
+                        <span>RISK SCORE</span>
+                    </div>
+                </div>
+
+                <div class="verdict" id="verdict">
+                    Waiting for scan
+                </div>
+
+                <div class="domain" id="domain">
+                    Enter a URL to begin analysis
+                </div>
+
+            </div>
+        </div>
+
+        <div class="card" id="findings">
+            <h3><i class="fa-solid fa-list-check"></i> Security Findings</h3>
+
+            <div class="findings" id="findingsList">
+                <div class="empty">
+                    <i class="fa-solid fa-shield-halved fa-2x"></i>
+                    <br><br>
+                    No scan results yet.
+                    <br>
+                    Your security analysis will appear here.
+                </div>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- HISTORY -->
+
+    <section class="card history-card" id="history">
+        <h3><i class="fa-solid fa-clock-rotate-left"></i> Recent Scan History</h3>
+
+        <div style="overflow-x:auto">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Website</th>
+                        <th>Risk Score</th>
+                        <th>Verdict</th>
+                        <th>Time</th>
+                    </tr>
+                </thead>
+
+                <tbody id="historyBody">
+                    <tr>
+                        <td colspan="4" style="text-align:center;color:#8291a9">
+                            No scan history available.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <div class="disclaimer" id="about">
+        <i class="fa-solid fa-circle-info"></i>
+        <strong>Security Disclaimer:</strong>
+        This scanner uses heuristic checks to identify potential
+        URL risks. It does not visit submitted websites.
+        A low risk score does not guarantee that a website is safe.
+    </div>
+
+</main>
+</div>
+
+<script>
+
+const form = document.getElementById("scanForm");
+const input = document.getElementById("urlInput");
+const button = document.getElementById("scanBtn");
+const errorBox = document.getElementById("errorMessage");
+
+let total = 0;
+let high = 0;
+let low = 0;
+
+function updateStats() {
+    document.getElementById("totalScans").textContent = total;
+    document.getElementById("highRisk").textContent = high;
+    document.getElementById("lowRisk").textContent = low;
+}
+
+function addFinding(message, points) {
+    const item = document.createElement("div");
+    item.className = "finding" + (points === 0 ? " safe" : "");
+
+    const icon = document.createElement("i");
+    icon.className = points === 0
+        ? "fa-solid fa-circle-check"
+        : "fa-solid fa-triangle-exclamation";
+
+    const text = document.createElement("span");
+    text.textContent = message;
+
+    item.append(icon, text);
+    return item;
+}
+
+function addHistory(result) {
+    const tbody = document.getElementById("historyBody");
+
+    if (total === 1) {
+        tbody.replaceChildren();
+    }
+
+    const row = document.createElement("tr");
+
+    const values = [
+        result.domain,
+        result.risk_score + "/100",
+        result.verdict,
+        new Date().toLocaleTimeString()
+    ];
+
+    values.forEach((value, index) => {
+        const td = document.createElement("td");
+
+        if (index === 2) {
+            const badge = document.createElement("span");
+            badge.className = "badge " + result.level;
+            badge.textContent = value;
+            td.appendChild(badge);
+        } else {
+            td.textContent = value;
+        }
+
+        row.appendChild(td);
+    });
+
+    tbody.prepend(row);
+}
+
+function displayResult(result) {
+
+    const score = Math.max(0, Math.min(100, Number(result.risk_score) || 0));
+
+    document.getElementById("score").textContent = score;
+
+    document.getElementById("gauge").style.setProperty(
+        "--score",
+        score + "%"
+    );
+
+    const gaugeColor = {
+        high: "var(--red)",
+        medium: "var(--yellow)",
+        low: "var(--green)"
+    };
+
+    document.getElementById("gauge").style.background =
+        `conic-gradient(${gaugeColor[result.level] || "var(--blue)"} ${score}%, #26364f 0)`;
+
+    const verdict = document.getElementById("verdict");
+
+    verdict.textContent = result.verdict;
+    verdict.className = "verdict " + result.level;
+
+    document.getElementById("domain").textContent =
+        result.domain || "Unknown domain";
+
+    const list = document.getElementById("findingsList");
+    list.replaceChildren();
+
+    if (result.findings && result.findings.length) {
+        result.findings.forEach(finding => {
+            list.appendChild(
+                addFinding(finding.message, finding.points)
+            );
+        });
+    } else {
+        list.appendChild(addFinding("No findings returned.", 0));
+    }
+
+    total++;
+
+    if (result.level === "high") high++;
+    if (result.level === "low") low++;
+
+    updateStats();
+    addHistory(result);
+}
+
+form.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const url = input.value.trim();
+
+    if (!url) return;
+
+    errorBox.style.display = "none";
+    button.disabled = true;
+    button.innerHTML =
+        '<i class="fa-solid fa-spinner fa-spin"></i> Scanning...';
+
+    try {
+
+        const response = await fetch("/api/analyze", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ url })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Unable to analyze URL.");
+        }
+
+        displayResult(data);
+
+    } catch(error) {
+
+        errorBox.textContent = error.message;
+        errorBox.style.display = "block";
+
+    } finally {
+
+        button.disabled = false;
+        button.innerHTML =
+            '<i class="fa-solid fa-magnifying-glass"></i> Scan URL';
+    }
+});
+
+</script>
+
+</body>
+</html>
